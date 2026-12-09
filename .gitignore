@@ -1,0 +1,20 @@
+.cursor/
+
+# 前端构建产物（发版/打包时 cd web && pnpm build 生成，不入库；保留 .gitkeep 占位目录）
+server/resource/public/dist/*
+!server/resource/public/dist/.gitkeep
+
+*.exe
+*.exe~
+node_modules/
+mobile/
+.update-test/
+pack_addon/
+pack_update/
+server/addons/*/
+server/addons/.backup/
+server/addons/*.zip
+web/src/addons/tenant/
+.idea
+.vscode
+
