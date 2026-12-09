@@ -1,0 +1,11 @@
+version: 1
+
+kwd:
+  database:
+    link: "mysql:root:123456@tcp(127.0.0.1:3306)/kwd?loc=Local&parseTime=true"
+
+  data_dir: ./data/kwd
+
+seed:
+  import:
+    data_dir: ./data/kwd/seed/imports

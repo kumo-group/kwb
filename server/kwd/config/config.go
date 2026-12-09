@@ -14,3 +14,90 @@
 //
 
 package config
+
+import (
+	"errors"
+	"fmt"
+	"io"
+	"os"
+	"strings"
+
+	"gopkg.in/yaml.v3"
+)
+
+// Config is the top-level KWD configuration.
+type Config struct {
+	Version int        `yaml:"version"`
+	KWD     KWDConfig  `yaml:"kwd"`
+	Seed    SeedConfig `yaml:"seed"`
+}
+
+// KWDConfig contains settings shared by the KWD framework.
+type KWDConfig struct {
+	DataDir  string         `yaml:"data_dir"`
+	Database DatabaseConfig `yaml:"database"`
+}
+
+// DatabaseConfig describes the database connection used by KWD modules.
+type DatabaseConfig struct {
+	Link string `yaml:"link"`
+}
+
+// SeedConfig contains settings for the Seed module.
+type SeedConfig struct {
+	Import SeedImportConfig `yaml:"import"`
+}
+
+// SeedImportConfig contains settings for Seed import batches.
+type SeedImportConfig struct {
+	DataDir string `yaml:"data_dir"`
+}
+
+// Load reads and validates a KWD configuration file in YAML format.
+func Load(path string) (*Config, error) {
+	file, err := os.Open(path)
+	if err != nil {
+		return nil, fmt.Errorf("open KWD config %q: %w", path, err)
+	}
+	defer file.Close()
+
+	decoder := yaml.NewDecoder(file)
+	decoder.KnownFields(true)
+
+	var cfg Config
+	if err := decoder.Decode(&cfg); err != nil {
+		return nil, fmt.Errorf("decode KWD config %q: %w", path, err)
+	}
+
+	// A configuration file must contain exactly one YAML document.
+	var extra any
+	if err := decoder.Decode(&extra); err != io.EOF {
+		if err == nil {
+			return nil, fmt.Errorf(
+				"decode KWD config %q: multiple YAML documents are not supported",
+				path,
+			)
+		}
+		return nil, fmt.Errorf("decode KWD config %q: %w", path, err)
+	}
+
+	if err := cfg.Validate(); err != nil {
+		return nil, fmt.Errorf("validate KWD config %q: %w", path, err)
+	}
+
+	return &cfg, nil
+}
+
+// Validate checks the required KWD configuration fields.
+func (c *Config) Validate() error {
+	if c == nil {
+		return errors.New("config is nil")
+	}
+	if c.Version != 1 {
+		return fmt.Errorf("unsupported config version %d", c.Version)
+	}
+	if strings.TrimSpace(c.KWD.Database.Link) == "" {
+		return errors.New("kwd.database.link is required")
+	}
+	return nil
+}
