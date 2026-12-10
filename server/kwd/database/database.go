@@ -16,18 +16,59 @@
 package database
 
 import (
+	"fmt"
+	"strings"
 	"xygo/kwd/config"
 
 	"github.com/kumo-go/kutils/status"
 )
 
 type DataBase interface {
-	Open(conf config.Config) status.Status
-	CLose() status.Status
+
+	// Open initializes the MySQL database.
+	///////////////////////////////////////////////////
+	// 1. Connect to MySQL server.
+	// 2. Check whether the database exists.
+	// 3. If the database does not exist, create it.
+	// 4. Connect to the target database.
+	// 5. Check whether required tables exist.
+	// 6. Create missing tables.
+	// 7. Initialize database metadata.
+	// 8. Open done.
+	///////////////////////////////////////////////////
+	Open(conf *config.DatabaseConfig) status.Status
+
+	Close() status.Status
+
 	DBName() string
+
 	Tables() []string
 }
 
-func CreateDatabase() DataBase  {
+// IsMySQLConfig reports whether the database configuration uses MySQL.
+func IsMySQLConfig(conf *config.DatabaseConfig) bool {
+	return conf != nil && strings.HasPrefix(conf.Link, "mysql:")
+}
 
+// IsPostgreSQLConfig reports whether the database configuration uses PostgreSQL.
+func IsPostgreSQLConfig(conf *config.DatabaseConfig) bool {
+	return conf != nil && strings.HasPrefix(conf.Link, "postgres:")
+}
+
+// IsSQLiteConfig reports whether the database configuration uses SQLite.
+func IsSQLiteConfig(conf *config.DatabaseConfig) bool {
+	return conf != nil && strings.HasPrefix(conf.Link, "sqlite:")
+}
+
+func CreateDatabase(conf *config.DatabaseConfig) (DataBase, error) {
+	switch {
+	case IsMySQLConfig(conf):
+		return &mySQL{}, nil
+	case IsPostgreSQLConfig(conf):
+		return &postgres{}, nil
+	case IsSQLiteConfig(conf):
+		return &sqlite{}, nil
+	default:
+		return nil, fmt.Errorf("unsupported database configuration")
+	}
 }
