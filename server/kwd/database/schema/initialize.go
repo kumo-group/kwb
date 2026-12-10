@@ -14,3 +14,21 @@
 //
 
 package schema
+
+type TableDifference struct {
+	Table   string
+	Changes []ColumnDifference
+}
+
+type ColumnDifference struct {
+	Column   string
+	Expected string
+	Actual   string
+}
+type ValidationResult struct {
+	SchemaVersion int
+	Checksum      string
+
+	MissingTables []string
+	InvalidTables []TableDifference
+}
