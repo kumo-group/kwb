@@ -21,7 +21,7 @@ import (
 
 // Host represents a host record.
 type Host struct {
-	ID            int64           `json:"id"`
+	ID            int64           `json:"id" gorm:"primaryKey:false;autoIncrement:false"`
 	Host          string          `json:"host"`
 	Status        string          `json:"status"`
 	FetchTime     *time.Time      `json:"fetch_time,omitempty"`
@@ -39,7 +39,7 @@ func (Host) TableName() string {
 
 // URL represents a URL record.
 type URL struct {
-	ID            string          `json:"id"`
+	ID            string          `json:"id" gorm:"primaryKey:false;autoIncrement:false"`
 	HostID        int64           `json:"host_id"`
 	URL           string          `json:"url"`
 	Status        string          `json:"status"`
@@ -62,7 +62,7 @@ func (URL) TableName() string {
 
 // Seed represents a seed record.
 type Seed struct {
-	ID        string    `json:"id"`
+	ID        string    `json:"id" gorm:"primaryKey:false;autoIncrement:false"`
 	URLID     string    `json:"url_id"`
 	Depth     int       `json:"depth"`
 	CreatedAt time.Time `json:"created_at"`
@@ -88,7 +88,7 @@ func (SeedConfig) TableName() string {
 
 // SeedSource represents the source information of a seed.
 type SeedSource struct {
-	ID         string `json:"id"`
+	ID         string `json:"id" gorm:"primaryKey:false;autoIncrement:false"`
 	SeedID     string `json:"seed_id"`
 	SeedName   string `json:"seed_name"`
 	SeedURL    string `json:"seed_url"`
@@ -152,7 +152,7 @@ func (CrawlRun) TableName() string {
 
 // Fetch represents one URL fetch result.
 type Fetch struct {
-	ID            string          `json:"id"`
+	ID            string          `json:"id" gorm:"primaryKey:false;autoIncrement:false"`
 	RunID         string          `json:"run_id"`
 	URLID         string          `json:"url_id"`
 	Status        string          `json:"status"`
@@ -173,7 +173,7 @@ func (Fetch) TableName() string {
 
 // SeedImport represents a seed import batch.
 type SeedImport struct {
-	ID          string     `json:"id"`
+	ID          string     `json:"id" gorm:"primaryKey:false;autoIncrement:false"`
 	BatchNo     string     `json:"batch_no"`
 	FileName    string     `json:"file_name"`
 	FilePath    string     `json:"file_path"`

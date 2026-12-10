@@ -21,6 +21,10 @@ import (
 )
 
 func (m *mySQL) CreateSeed(ctx context.Context, seed *Seed) error {
+	if seed == nil {
+		return gorm.ErrInvalidData
+	}
+
 	db, release, err := m.acquire()
 	if err != nil {
 		return err
@@ -130,6 +134,10 @@ func (m *mySQL) CreateSeedSource(
 	}
 	defer release()
 
+	if source == nil {
+		return gorm.ErrInvalidData
+	}
+
 	return db.WithContext(ctx).Create(source).Error
 }
 
@@ -175,6 +183,10 @@ func (m *mySQL) CreateSeedConfig(
 		return err
 	}
 	defer release()
+
+	if config == nil {
+		return gorm.ErrInvalidData
+	}
 
 	return db.WithContext(ctx).Create(config).Error
 }

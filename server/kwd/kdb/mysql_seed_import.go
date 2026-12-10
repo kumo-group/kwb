@@ -2,6 +2,8 @@ package kdb
 
 import (
 	"context"
+	"encoding/json"
+	"fmt"
 
 	"gorm.io/gorm"
 )
@@ -129,6 +131,12 @@ func (m *mySQL) CreateImportItems(
 		return nil
 	}
 
+	for i := range items {
+		if !json.Valid(items[i].RawData) {
+			return fmt.Errorf("item %d: raw_data must contain valid JSON", i)
+		}
+	}
+
 	return db.WithContext(ctx).Create(&items).Error
 }
 
@@ -144,6 +152,9 @@ func (m *mySQL) UpdateImportItem(
 
 	if item == nil {
 		return gorm.ErrInvalidData
+	}
+	if !json.Valid(item.RawData) {
+		return fmt.Errorf("raw_data must contain valid JSON")
 	}
 
 	return db.WithContext(ctx).

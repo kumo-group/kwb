@@ -63,16 +63,16 @@ func initializeMySQL(conf *config.DatabaseConfig) status.Status {
 }
 
 func initializeMySQLTables(db *gorm.DB) error {
-	tables := schema.Tables()
-
-	for _, table := range tables {
-		exists := db.Migrator().HasTable(table.Name)
+	for _, table := range schema.Tables() {
+		exists, err := initializeMySQLHasTable(db, table.Name)
+		if err != nil {
+			return fmt.Errorf("check table %q: %w", table.Name, err)
+		}
 
 		if !exists {
 			if err := initializeMySQLCreateTable(db, table); err != nil {
 				return fmt.Errorf("create table %q: %w", table.Name, err)
 			}
-			continue
 		}
 
 		if err := initializeMySQLCheckTable(db, table); err != nil {
@@ -81,6 +81,23 @@ func initializeMySQLTables(db *gorm.DB) error {
 	}
 
 	return nil
+}
+
+func initializeMySQLHasTable(db *gorm.DB, tableName string) (bool, error) {
+	var count int64
+
+	err := db.Raw(
+		`SELECT COUNT(*)
+		 FROM information_schema.tables
+		 WHERE table_schema = DATABASE()
+		   AND table_name = ?`,
+		tableName,
+	).Scan(&count).Error
+	if err != nil {
+		return false, err
+	}
+
+	return count > 0, nil
 }
 
 func initializeMySQLCreateTable(db *gorm.DB, table schema.Table) error {
@@ -98,8 +115,8 @@ func initializeMySQLCreateTable(db *gorm.DB, table schema.Table) error {
 		}
 
 		columns = append(columns,
-			fmt.Sprintf("`%s` %s %s",
-				column.Name,
+			fmt.Sprintf("%s %s %s",
+				initializeMySQLQuoteIdentifier(column.Name),
 				dataType,
 				nullability,
 			),
@@ -107,8 +124,8 @@ func initializeMySQLCreateTable(db *gorm.DB, table schema.Table) error {
 	}
 
 	statement := fmt.Sprintf(
-		"CREATE TABLE `%s` (%s)",
-		table.Name,
+		"CREATE TABLE IF NOT EXISTS %s (%s)",
+		initializeMySQLQuoteIdentifier(table.Name),
 		strings.Join(columns, ", "),
 	)
 
@@ -116,24 +133,19 @@ func initializeMySQLCreateTable(db *gorm.DB, table schema.Table) error {
 }
 
 func initializeMySQLCheckTable(db *gorm.DB, table schema.Table) error {
+	columnTypes, err := db.Migrator().ColumnTypes(table.Name)
+	if err != nil {
+		return fmt.Errorf("inspect columns: %w", err)
+	}
+
+	actualColumns := make(map[string]gorm.ColumnType, len(columnTypes))
+	for _, columnType := range columnTypes {
+		actualColumns[strings.ToLower(columnType.Name())] = columnType
+	}
+
 	for _, column := range table.Columns {
-		if !db.Migrator().HasColumn(table.Name, column.Name) {
-			return fmt.Errorf("column %q does not exist", column.Name)
-		}
-
-		columnType, err := db.Migrator().ColumnTypes(table.Name)
-		if err != nil {
-			return fmt.Errorf("inspect columns: %w", err)
-		}
-
-		var actual gorm.ColumnType
-		for i := range columnType {
-			if strings.EqualFold(columnType[i].Name(), column.Name) {
-				actual = columnType[i]
-				break
-			}
-		}
-		if actual == nil {
+		actual, exists := actualColumns[strings.ToLower(column.Name)]
+		if !exists {
 			return fmt.Errorf("column %q does not exist", column.Name)
 		}
 
@@ -142,8 +154,8 @@ func initializeMySQLCheckTable(db *gorm.DB, table schema.Table) error {
 			return fmt.Errorf("column %q: %w", column.Name, err)
 		}
 
-		actualType := strings.ToLower(actual.DatabaseTypeName())
-		if !strings.EqualFold(actualType, expectedType) {
+		actualType := strings.ToUpper(actual.DatabaseTypeName())
+		if actualType != expectedType {
 			return fmt.Errorf(
 				"column %q type mismatch: expected %s, got %s",
 				column.Name,
@@ -153,7 +165,13 @@ func initializeMySQLCheckTable(db *gorm.DB, table schema.Table) error {
 		}
 
 		nullable, nullableKnown := actual.Nullable()
-		if nullableKnown && nullable != column.Nullable {
+		if !nullableKnown {
+			return fmt.Errorf(
+				"column %q nullable state cannot be determined",
+				column.Name,
+			)
+		}
+		if nullable != column.Nullable {
 			return fmt.Errorf(
 				"column %q nullable mismatch: expected %t, got %t",
 				column.Name,
@@ -164,6 +182,10 @@ func initializeMySQLCheckTable(db *gorm.DB, table schema.Table) error {
 	}
 
 	return nil
+}
+
+func initializeMySQLQuoteIdentifier(identifier string) string {
+	return "`" + strings.ReplaceAll(identifier, "`", "``") + "`"
 }
 
 func initializeMySQLDataType(dataType schema.DataType) (string, error) {
