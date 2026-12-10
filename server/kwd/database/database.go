@@ -25,6 +25,90 @@ import (
 	"github.com/kumo-go/kutils/status"
 )
 
+// SeedStore manages seeds and their sources.
+type SeedStore interface {
+	// CreateSeed creates a seed and its associated sources atomically.
+	CreateSeed(ctx context.Context, seed *Seed) error
+
+	// UpdateSeed updates a seed and replaces its associated sources atomically.
+	UpdateSeed(ctx context.Context, seed *Seed) error
+
+	// GetSeed returns a seed by ID, including its sources.
+	GetSeed(ctx context.Context, id string) (*Seed, error)
+
+	// ListSeeds returns seeds matching the query and the total number of matches.
+	ListSeeds(ctx context.Context, query SeedQuery) ([]Seed, int64, error)
+
+	// DeleteSeed deletes a seed and its associated sources atomically.
+	DeleteSeed(ctx context.Context, id string) error
+
+	// ListSeedSources returns all sources associated with a seed.
+	ListSeedSources(ctx context.Context, seedID string) ([]SeedSource, error)
+}
+
+// ImportStore manages seed imports and their items.
+type ImportStore interface {
+	// CreateImport creates an import batch.
+	CreateImport(ctx context.Context, item *SeedImport) error
+
+	// UpdateImport updates an import batch.
+	UpdateImport(ctx context.Context, item *SeedImport) error
+
+	// GetImport returns an import batch by ID.
+	GetImport(ctx context.Context, id string) (*SeedImport, error)
+
+	// ListImports returns import batches matching the query.
+	ListImports(ctx context.Context, query SeedImportQuery) ([]SeedImport, int64, error)
+
+	// CreateImportItems inserts multiple import items atomically.
+	CreateImportItems(ctx context.Context, items []SeedImportItem) error
+
+	// UpdateImportItem updates an import item's processing result.
+	UpdateImportItem(ctx context.Context, item *SeedImportItem) error
+
+	// GetImportItem returns an import item by ID.
+	GetImportItem(ctx context.Context, id string) (*SeedImportItem, error)
+
+	// ListImportItems returns import items matching the query.
+	ListImportItems(ctx context.Context, query SeedImportItemQuery) ([]SeedImportItem, int64, error)
+}
+
+// Store is the complete KWD data access interface.
+type Store interface {
+	SeedStore
+	ImportStore
+}
+
+// SeedQuery defines seed query conditions.
+type SeedQuery struct {
+	Host  string
+	URL   string
+	Depth *int
+
+	Limit  int
+	Offset int
+}
+
+// SeedImportQuery defines import batch query conditions.
+type SeedImportQuery struct {
+	BatchNo string
+	Status  string
+
+	Limit  int
+	Offset int
+}
+
+// SeedImportItemQuery defines import item query conditions.
+type SeedImportItemQuery struct {
+	ImportID   string
+	Status     string
+	SourceType string
+	SourceKey  string
+	Host       string
+
+	Limit  int
+	Offset int
+}
 type DataBase interface {
 
 	// Open establishes a connection to the target database.
@@ -42,6 +126,9 @@ type DataBase interface {
 	DBName() string
 
 	Tables() []string
+
+	// Data operations.
+	Store
 }
 
 // IsMySQLConfig reports whether the database configuration uses MySQL.
