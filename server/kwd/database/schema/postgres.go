@@ -22,6 +22,8 @@ import (
 	"fmt"
 	"strings"
 	"time"
+
+	_ "github.com/lib/pq"
 )
 
 const postgresMetadataDDL = `CREATE TABLE IF NOT EXISTS "_kwd_schema" (
@@ -49,7 +51,12 @@ type postgresMetadata struct {
 //
 // Existing tables are never altered or dropped. Missing tables are created
 // only after every existing KWD table has passed structural validation.
-func InitializePostgreSQL(ctx context.Context, db *sql.DB) error {
+func InitializePostgreSQL(ctx context.Context, dsn string) error {
+	db, err := sql.Open("postgres", dsn)
+	if err != nil {
+		return fmt.Errorf("open PostgreSQL database: %w", err)
+	}
+	defer db.Close()
 	if db == nil {
 		return fmt.Errorf("initialize PostgreSQL schema: database is nil")
 	}

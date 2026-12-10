@@ -37,7 +37,7 @@ type postgres struct {
 	tables []string
 }
 
-// Open initializes the PostgreSQL database.
+// Open establishes a connection to the target PostgreSQL database.
 func (p *postgres) Open(conf *config.DatabaseConfig) status.Status {
 	if conf == nil {
 		return status.InvalidArgumentErrorf("database config is nil")
@@ -117,7 +117,7 @@ func (p *postgres) Open(conf *config.DatabaseConfig) status.Status {
 	tables, err := listPostgresTables(db)
 	if err != nil {
 		_ = db.Close()
-		return status.InternalErrorf("initialize PostgreSQL tables: %v", err)
+		return status.InternalErrorf("list PostgreSQL tables: %v", err)
 	}
 
 	// 7. Store database state.

@@ -16,26 +16,25 @@
 package database
 
 import (
+	"context"
 	"fmt"
 	"strings"
 	"xygo/kwd/config"
+	"xygo/kwd/database/schema"
 
 	"github.com/kumo-go/kutils/status"
 )
 
 type DataBase interface {
 
-	// Open initializes the MySQL database.
-	///////////////////////////////////////////////////
-	// 1. Connect to MySQL server.
-	// 2. Check whether the database exists.
-	// 3. If the database does not exist, create it.
+	// Open establishes a connection to the target database.
+	//
+	// 1. Connect to the database server.
+	// 2. Check whether the target database exists.
+	// 3. Create the target database if it does not exist.
 	// 4. Connect to the target database.
-	// 5. Check whether required tables exist.
-	// 6. Create missing tables.
-	// 7. Initialize database metadata.
-	// 8. Open done.
-	///////////////////////////////////////////////////
+	// 5. Load the existing table names.
+	// 6. Open done.
 	Open(conf *config.DatabaseConfig) status.Status
 
 	Close() status.Status
@@ -72,5 +71,34 @@ func CreateDatabase(conf *config.DatabaseConfig) (DataBase, error) {
 		return &sqlite{}, nil
 	default:
 		return nil, fmt.Errorf("unsupported database configuration")
+	}
+}
+
+func InitializeDatabase(conf *config.DatabaseConfig) error {
+	if conf == nil {
+		return fmt.Errorf("database config is nil")
+	}
+
+	link := strings.TrimSpace(conf.Link)
+	if link == "" {
+		return fmt.Errorf("database link is empty")
+	}
+
+	ctx := context.Background()
+
+	switch {
+	case IsMySQLConfig(conf):
+		dsn := strings.TrimPrefix(link, "mysql:")
+		return schema.InitializeMySQL(ctx, dsn)
+
+	case IsPostgreSQLConfig(conf):
+		return schema.InitializePostgreSQL(ctx, link)
+
+	case IsSQLiteConfig(conf):
+		dsn := strings.TrimPrefix(link, "sqlite:")
+		return schema.InitializeSQLite(ctx, dsn)
+
+	default:
+		return fmt.Errorf("unsupported database configuration: %q", link)
 	}
 }

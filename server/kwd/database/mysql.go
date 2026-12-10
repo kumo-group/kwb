@@ -34,7 +34,7 @@ type mySQL struct {
 	tables []string
 }
 
-// Open initializes the MySQL database.
+// Open establishes a connection to the target MySQL database.
 func (m *mySQL) Open(conf *config.DatabaseConfig) status.Status {
 	if conf == nil {
 		return status.InvalidArgumentErrorf("database config is nil")
@@ -73,11 +73,11 @@ func (m *mySQL) Open(conf *config.DatabaseConfig) status.Status {
 		return status.UnavailableErrorf("connect to database: %v", err)
 	}
 
-	// 5. Check existing tables and initialize metadata.
+	// 5. Load existing table names.
 	tables, err := listTables(db)
 	if err != nil {
 		_ = db.Close()
-		return status.InternalErrorf("initialize database tables: %v", err)
+		return status.InternalErrorf("list database tables: %v", err)
 	}
 
 	m.db = db

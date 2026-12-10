@@ -34,7 +34,7 @@ type sqlite struct {
 	tables []string
 }
 
-// Open initializes the SQLite database.
+// Open establishes a connection to the target SQLite database.
 func (s *sqlite) Open(conf *config.DatabaseConfig) status.Status {
 	if conf == nil {
 		return status.InvalidArgumentErrorf("database config is nil")
@@ -74,10 +74,11 @@ func (s *sqlite) Open(conf *config.DatabaseConfig) status.Status {
 		return status.UnavailableErrorf("connect to SQLite database: %v", err)
 	}
 
+	// Load existing table names.
 	tables, err := listSQLiteTables(db)
 	if err != nil {
 		_ = db.Close()
-		return status.InternalErrorf("initialize SQLite tables: %v", err)
+		return status.InternalErrorf("list SQLite tables: %v", err)
 	}
 
 	s.db = db

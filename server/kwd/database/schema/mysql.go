@@ -24,6 +24,8 @@ import (
 	"sort"
 	"strings"
 	"time"
+
+	_ "github.com/go-sql-driver/mysql"
 )
 
 const mysqlMetadataDDL = "CREATE TABLE IF NOT EXISTS `_kwd_schema` (" +
@@ -53,7 +55,12 @@ type mysqlMetadata struct {
 //
 // Existing tables are never altered or dropped. Missing tables are created
 // only after every existing KWD table has passed structural validation.
-func InitializeMySQL(ctx context.Context, db *sql.DB) error {
+func InitializeMySQL(ctx context.Context, dsn string) error {
+	db, err := sql.Open("mysql", dsn)
+	if err != nil {
+		return fmt.Errorf("open MySQL database: %w", err)
+	}
+	defer db.Close()
 	if db == nil {
 		return fmt.Errorf("initialize MySQL schema: database is nil")
 	}

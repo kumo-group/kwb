@@ -22,6 +22,8 @@ import (
 	"fmt"
 	"strings"
 	"time"
+
+	_ "modernc.org/sqlite"
 )
 
 type sqliteQueryer interface {
@@ -58,7 +60,12 @@ const sqliteMetadataDDL = `CREATE TABLE IF NOT EXISTS "_kwd_schema" (
 //
 // SQLite supports transactional DDL, so the initialization is performed
 // within a single transaction.
-func InitializeSQLite(ctx context.Context, db *sql.DB) error {
+func InitializeSQLite(ctx context.Context, dsn string) error {
+	db, err := sql.Open("sqlite", dsn)
+	if err != nil {
+		return fmt.Errorf("open SQLite database: %w", err)
+	}
+	defer db.Close()
 	if db == nil {
 		return fmt.Errorf("initialize SQLite schema: database is nil")
 	}
