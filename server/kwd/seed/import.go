@@ -54,19 +54,32 @@ func (s *Service) GetImport(
 	ctx context.Context,
 	id string,
 ) (*kdb.SeedImport, error) {
-	return nil, nil
+	return s.store.GetImport(ctx, id)
 }
 
 func (s *Service) ListImports(
 	ctx context.Context,
 	query ImportQuery,
 ) ([]kdb.SeedImport, int64, error) {
-	return nil, 0, nil
+	return s.store.ListImports(ctx, kdb.SeedImportQuery{
+		BatchNo: query.BatchNo,
+		Status:  query.Status,
+		Limit:   query.Limit,
+		Offset:  query.Offset,
+	})
 }
 
 func (s *Service) ListImportItems(
 	ctx context.Context,
 	query ImportItemQuery,
 ) ([]kdb.SeedImportItem, int64, error) {
-	return nil, 0, nil
+	return s.store.ListImportItems(ctx, kdb.SeedImportItemQuery{
+		ImportID:   query.ImportID,
+		Status:     query.Status,
+		SourceType: query.SourceType,
+		SourceKey:  query.SourceKey,
+		Host:       query.Host,
+		Limit:      query.Limit,
+		Offset:     query.Offset,
+	})
 }
