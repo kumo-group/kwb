@@ -28,7 +28,7 @@ func tables() []Table {
 		fetchTable(),
 		seedImportTable(),
 		seedImportItemTable(),
-		hostConfigTable(),
+		seedConfigTable(),
 	}
 }
 

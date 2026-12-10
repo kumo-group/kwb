@@ -15,20 +15,17 @@
 
 package schema
 
-const TableHostConfig = "host_config"
+const TableSeedConfig = "seed_config"
 
-// hostConfigTable returns the logical definition of the host configuration table.
-func hostConfigTable() Table {
+// seedConfigTable returns the logical definition of the seed configuration table.
+func seedConfigTable() Table {
 	return Table{
-		Name: TableHostConfig,
+		Name: TableSeedConfig,
 		Columns: []Column{
 			{Name: "id", Type: TypeInt64},
-			{Name: "host_id", Type: TypeInt64},
+			{Name: "seed_id", Type: TypeString},
 			{Name: "fetch_interval", Type: TypeInt},
 			{Name: "max_depth", Type: TypeInt},
-			{Name: "max_pages", Type: TypeInt64},
-			{Name: "max_concurrency", Type: TypeInt},
-			{Name: "metadata", Type: TypeJSON, Nullable: true},
 			{Name: "created_at", Type: TypeTimestamp},
 			{Name: "updated_at", Type: TypeTimestamp},
 		},

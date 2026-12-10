@@ -25,7 +25,6 @@ func hostTable() Table {
 			{Name: "id", Type: TypeInt64},
 			{Name: "host", Type: TypeString},
 			{Name: "status", Type: TypeString},
-			{Name: "fetch_interval", Type: TypeInt},
 			{Name: "fetch_time", Type: TypeTimestamp, Nullable: true},
 			{Name: "next_fetch_time", Type: TypeTimestamp, Nullable: true},
 			{Name: "retries", Type: TypeInt},
