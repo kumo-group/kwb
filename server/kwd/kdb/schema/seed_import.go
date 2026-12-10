@@ -20,9 +20,10 @@ const TableSeedImport = "seed_import"
 // seedImportTable returns the logical definition of the seed_import table.
 func seedImportTable() Table {
 	return Table{
-		Name: TableSeedImport,
+		Name:       TableSeedImport,
+		PrimaryKey: "id",
 		Columns: []Column{
-			{Name: "id", Type: TypeString},
+			{Name: "id", Type: TypeString, Length: 191},
 			{Name: "batch_no", Type: TypeString},
 			{Name: "file_name", Type: TypeString},
 			{Name: "file_path", Type: TypeString},

@@ -20,9 +20,10 @@ const TableDiscovery = "discovery"
 // discoveryTable returns the logical definition of the discovery table.
 func discoveryTable() Table {
 	return Table{
-		Name: TableDiscovery,
+		Name:       TableDiscovery,
+		PrimaryKey: "id",
 		Columns: []Column{
-			{Name: "id", Type: TypeString},
+			{Name: "id", Type: TypeString, Length: 191},
 			{Name: "target_url_id", Type: TypeString},
 			{Name: "source_url_id", Type: TypeString, Nullable: true},
 			{Name: "seed_id", Type: TypeString, Nullable: true},

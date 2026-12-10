@@ -37,13 +37,15 @@ const (
 type Column struct {
 	Name     string   `json:"name"`
 	Type     DataType `json:"type"`
+	Length   int      `json:"length,omitempty"`
 	Nullable bool     `json:"nullable"`
 }
 
 // Table describes the columns managed by KWD for one database table.
 type Table struct {
-	Name    string   `json:"name"`
-	Columns []Column `json:"columns"`
+	Name       string   `json:"name"`
+	PrimaryKey string   `json:"primary_key,omitempty"`
+	Columns    []Column `json:"columns"`
 }
 
 // Schema is the complete logical schema supported by KWD.

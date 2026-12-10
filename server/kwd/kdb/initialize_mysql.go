@@ -104,7 +104,7 @@ func initializeMySQLCreateTable(db *gorm.DB, table schema.Table) error {
 	columns := make([]string, 0, len(table.Columns))
 
 	for _, column := range table.Columns {
-		dataType, err := initializeMySQLDataType(column.Type)
+		dataType, err := initializeMySQLColumnType(column)
 		if err != nil {
 			return fmt.Errorf("column %q: %w", column.Name, err)
 		}
@@ -120,6 +120,12 @@ func initializeMySQLCreateTable(db *gorm.DB, table schema.Table) error {
 				dataType,
 				nullability,
 			),
+		)
+	}
+
+	if table.PrimaryKey != "" {
+		columns = append(columns,
+			"PRIMARY KEY ("+initializeMySQLQuoteIdentifier(table.PrimaryKey)+")",
 		)
 	}
 
@@ -149,13 +155,17 @@ func initializeMySQLCheckTable(db *gorm.DB, table schema.Table) error {
 			return fmt.Errorf("column %q does not exist", column.Name)
 		}
 
-		expectedType, err := initializeMySQLDataType(column.Type)
+		expectedType, err := initializeMySQLColumnType(column)
 		if err != nil {
 			return fmt.Errorf("column %q: %w", column.Name, err)
 		}
 
 		actualType := strings.ToUpper(actual.DatabaseTypeName())
-		if actualType != expectedType {
+		expectedBaseType := expectedType
+		if index := strings.IndexByte(expectedBaseType, '('); index >= 0 {
+			expectedBaseType = expectedBaseType[:index]
+		}
+		if actualType != expectedBaseType {
 			return fmt.Errorf(
 				"column %q type mismatch: expected %s, got %s",
 				column.Name,
@@ -186,6 +196,13 @@ func initializeMySQLCheckTable(db *gorm.DB, table schema.Table) error {
 
 func initializeMySQLQuoteIdentifier(identifier string) string {
 	return "`" + strings.ReplaceAll(identifier, "`", "``") + "`"
+}
+
+func initializeMySQLColumnType(column schema.Column) (string, error) {
+	if column.Type == schema.TypeString && column.Length > 0 {
+		return fmt.Sprintf("VARCHAR(%d)", column.Length), nil
+	}
+	return initializeMySQLDataType(column.Type)
 }
 
 func initializeMySQLDataType(dataType schema.DataType) (string, error) {

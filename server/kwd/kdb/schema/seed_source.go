@@ -20,9 +20,10 @@ const TableSeedSource = "seed_source"
 // seedSourceTable returns the logical definition of the seed_source table.
 func seedSourceTable() Table {
 	return Table{
-		Name: TableSeedSource,
+		Name:       TableSeedSource,
+		PrimaryKey: "id",
 		Columns: []Column{
-			{Name: "id", Type: TypeString},
+			{Name: "id", Type: TypeString, Length: 191},
 			{Name: "seed_id", Type: TypeString},
 			{Name: "seed_name", Type: TypeString},
 			{Name: "seed_url", Type: TypeString},

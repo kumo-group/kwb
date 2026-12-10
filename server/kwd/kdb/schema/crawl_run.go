@@ -20,9 +20,10 @@ const TableCrawlRun = "crawl_run"
 // crawlRunTable returns the logical definition of the crawl_run table.
 func crawlRunTable() Table {
 	return Table{
-		Name: TableCrawlRun,
+		Name:       TableCrawlRun,
+		PrimaryKey: "id",
 		Columns: []Column{
-			{Name: "id", Type: TypeString},
+			{Name: "id", Type: TypeString, Length: 191},
 			{Name: "status", Type: TypeString},
 			{Name: "started_at", Type: TypeTimestamp},
 			{Name: "completed_at", Type: TypeTimestamp, Nullable: true},

@@ -20,9 +20,10 @@ const TableURL = "url"
 // urlTable returns the logical definition of the URL table.
 func urlTable() Table {
 	return Table{
-		Name: TableURL,
+		Name:       TableURL,
+		PrimaryKey: "id",
 		Columns: []Column{
-			{Name: "id", Type: TypeString},
+			{Name: "id", Type: TypeString, Length: 191},
 			{Name: "host_id", Type: TypeInt64},
 			{Name: "url", Type: TypeString},
 			{Name: "status", Type: TypeString},

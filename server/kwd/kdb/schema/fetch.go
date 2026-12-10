@@ -20,9 +20,10 @@ const TableFetch = "fetch"
 // fetchTable returns the logical definition of the fetch table.
 func fetchTable() Table {
 	return Table{
-		Name: TableFetch,
+		Name:       TableFetch,
+		PrimaryKey: "id",
 		Columns: []Column{
-			{Name: "id", Type: TypeString},
+			{Name: "id", Type: TypeString, Length: 191},
 			{Name: "run_id", Type: TypeString},
 			{Name: "url_id", Type: TypeString},
 			{Name: "status", Type: TypeString},

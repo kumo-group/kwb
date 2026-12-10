@@ -21,7 +21,7 @@ import (
 
 // Host represents a host record.
 type Host struct {
-	ID            int64           `json:"id" gorm:"primaryKey:false;autoIncrement:false"`
+	ID            int64           `json:"id" gorm:"primaryKey;autoIncrement:false"`
 	Host          string          `json:"host"`
 	Status        string          `json:"status"`
 	FetchTime     *time.Time      `json:"fetch_time,omitempty"`
@@ -39,7 +39,7 @@ func (Host) TableName() string {
 
 // URL represents a URL record.
 type URL struct {
-	ID            string          `json:"id" gorm:"primaryKey:false;autoIncrement:false"`
+	ID            string          `json:"id" gorm:"primaryKey;autoIncrement:false"`
 	HostID        int64           `json:"host_id"`
 	URL           string          `json:"url"`
 	Status        string          `json:"status"`
@@ -62,7 +62,7 @@ func (URL) TableName() string {
 
 // Seed represents a seed record.
 type Seed struct {
-	ID        string    `json:"id" gorm:"primaryKey:false;autoIncrement:false"`
+	ID        string    `json:"id" gorm:"primaryKey;autoIncrement:false"`
 	URLID     string    `json:"url_id"`
 	Depth     int       `json:"depth"`
 	CreatedAt time.Time `json:"created_at"`
@@ -74,7 +74,7 @@ func (Seed) TableName() string {
 
 // SeedConfig represents the configuration of a seed.
 type SeedConfig struct {
-	ID            int64     `json:"id"`
+	ID            int64     `json:"id" gorm:"primaryKey;autoIncrement:false"`
 	SeedID        string    `json:"seed_id"`
 	FetchInterval int       `json:"fetch_interval"`
 	MaxDepth      int       `json:"max_depth"`
@@ -88,7 +88,7 @@ func (SeedConfig) TableName() string {
 
 // SeedSource represents the source information of a seed.
 type SeedSource struct {
-	ID         string `json:"id" gorm:"primaryKey:false;autoIncrement:false"`
+	ID         string `json:"id" gorm:"primaryKey;autoIncrement:false"`
 	SeedID     string `json:"seed_id"`
 	SeedName   string `json:"seed_name"`
 	SeedURL    string `json:"seed_url"`
@@ -102,7 +102,7 @@ func (SeedSource) TableName() string {
 
 // Discovery represents a URL discovery record.
 type Discovery struct {
-	ID           string          `json:"id"`
+	ID           string          `json:"id" gorm:"primaryKey;autoIncrement:false"`
 	TargetURLID  string          `json:"target_url_id"`
 	SourceURLID  *string         `json:"source_url_id,omitempty"`
 	SeedID       *string         `json:"seed_id,omitempty"`
@@ -119,7 +119,7 @@ func (Discovery) TableName() string {
 
 // Link represents a link between two URLs.
 type Link struct {
-	ID           string          `json:"id"`
+	ID           string          `json:"id" gorm:"primaryKey;autoIncrement:false"`
 	SourceURLID  string          `json:"source_url_id"`
 	TargetURLID  string          `json:"target_url_id"`
 	Anchor       *string         `json:"anchor,omitempty"`
@@ -134,7 +134,7 @@ func (Link) TableName() string {
 
 // CrawlRun represents one crawl execution.
 type CrawlRun struct {
-	ID          string          `json:"id"`
+	ID          string          `json:"id" gorm:"primaryKey;autoIncrement:false"`
 	Status      string          `json:"status"`
 	StartedAt   time.Time       `json:"started_at"`
 	CompletedAt *time.Time      `json:"completed_at,omitempty"`
@@ -152,7 +152,7 @@ func (CrawlRun) TableName() string {
 
 // Fetch represents one URL fetch result.
 type Fetch struct {
-	ID            string          `json:"id" gorm:"primaryKey:false;autoIncrement:false"`
+	ID            string          `json:"id" gorm:"primaryKey;autoIncrement:false"`
 	RunID         string          `json:"run_id"`
 	URLID         string          `json:"url_id"`
 	Status        string          `json:"status"`
@@ -173,7 +173,7 @@ func (Fetch) TableName() string {
 
 // SeedImport represents a seed import batch.
 type SeedImport struct {
-	ID          string     `json:"id" gorm:"primaryKey:false;autoIncrement:false"`
+	ID          string     `json:"id" gorm:"primaryKey;autoIncrement:false"`
 	BatchNo     string     `json:"batch_no"`
 	FileName    string     `json:"file_name"`
 	FilePath    string     `json:"file_path"`
@@ -193,7 +193,7 @@ func (SeedImport) TableName() string {
 
 // SeedImportItem represents one row in a seed import batch.
 type SeedImportItem struct {
-	ID          string          `json:"id"`
+	ID          string          `json:"id" gorm:"primaryKey;autoIncrement:false"`
 	ImportID    string          `json:"import_id"`
 	RowNo       int64           `json:"row_no"`
 	URL         string          `json:"url"`

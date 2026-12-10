@@ -20,7 +20,8 @@ const TableSeedConfig = "seed_config"
 // seedConfigTable returns the logical definition of the seed configuration table.
 func seedConfigTable() Table {
 	return Table{
-		Name: TableSeedConfig,
+		Name:       TableSeedConfig,
+		PrimaryKey: "id",
 		Columns: []Column{
 			{Name: "id", Type: TypeInt64},
 			{Name: "seed_id", Type: TypeString},

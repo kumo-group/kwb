@@ -12,7 +12,7 @@ The definitions are implemented as Go values rather than being inferred from GOR
 - `schema.go` assembles the definitions and exposes the complete schema through `Current`, `Tables`, `Lookup`, and `TableNames`.
 - Column order in each definition, and table order in `tables()`, are stable and form part of the serialized schema representation.
 
-This package describes table and column names, logical data types, and nullability. It does not currently describe primary keys, unique constraints, indexes, foreign keys, defaults, or migration steps. Do not infer that a relationship is enforced by the database merely because columns use corresponding `*_id` names.
+This package describes table and column names, logical data types, column lengths, nullability, and each table's primary key. Every table declares `id` as its primary key. It does not describe unique constraints, indexes, foreign keys, defaults, or migration steps. Do not infer that a relationship is enforced by the database merely because columns use corresponding `*_id` names.
 
 ## Tables
 

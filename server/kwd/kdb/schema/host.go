@@ -20,7 +20,8 @@ const TableHost = "host"
 // hostTable returns the logical definition of the host table.
 func hostTable() Table {
 	return Table{
-		Name: TableHost,
+		Name:       TableHost,
+		PrimaryKey: "id",
 		Columns: []Column{
 			{Name: "id", Type: TypeInt64},
 			{Name: "host", Type: TypeString},

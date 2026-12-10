@@ -20,9 +20,10 @@ const TableLink = "link"
 // linkTable returns the logical definition of the link table.
 func linkTable() Table {
 	return Table{
-		Name: TableLink,
+		Name:       TableLink,
+		PrimaryKey: "id",
 		Columns: []Column{
-			{Name: "id", Type: TypeString},
+			{Name: "id", Type: TypeString, Length: 191},
 			{Name: "source_url_id", Type: TypeString},
 			{Name: "target_url_id", Type: TypeString},
 			{Name: "anchor", Type: TypeString, Nullable: true},
