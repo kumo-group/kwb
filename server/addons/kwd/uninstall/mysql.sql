@@ -1,0 +1,2 @@
+-- 扩展: kwd 卸载 - MySQL
+-- 注意: 菜单由 installer 自动删除（通过 remark 标记），无需在此手写

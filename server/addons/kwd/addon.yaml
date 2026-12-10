@@ -1,0 +1,46 @@
+name: kwd
+version: "1.0.0"
+title: "铁哥们"
+description: "铁哥的仓库"
+author: "铁哥"
+min_version: "1.3.0"
+min_upgrade_from: ""
+changelog:
+  - "初始版本"
+
+features:
+  routes: true
+  websocket: false
+  queue: false
+  cron: false
+
+menus:
+  admin:
+    - title: "KWD 管理"
+      name: "KwdAdmin"
+      path: "kwd"
+      icon: "ri:apps-line"
+      type: 1
+      sort: 60
+      children:
+        - title: "KWD 首页"
+          name: "KwdAdminIndex"
+          path: "index"
+          component: "@addons/kwd/views/admin"
+          type: 2
+          sort: 1
+
+  tenant:
+    - title: "KWD"
+      name: "KwdTenant"
+      path: "kwd"
+      icon: "ri:apps-line"
+      type: 1
+      sort: 60
+      children:
+        - title: "KWD 首页"
+          name: "KwdTenantIndex"
+          path: "index"
+          component: "@addons/kwd/views/tenant"
+          type: 2
+          sort: 1
