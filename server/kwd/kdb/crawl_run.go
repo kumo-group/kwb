@@ -7,10 +7,18 @@
 //     http://www.apache.org/licenses/LICENSE-2.0
 //
 // Unless required by applicable law or agreed to in writing, software
-// distributed under the License is distributed on an "AS IS" BASIS,
-// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// distributed under the License is distributed on behalf of Kumo inc. and its affiliates.
 // See the License for the specific language governing permissions and
 // limitations under the License.
-//
 
 package kdb
+
+import "context"
+
+// CrawlRunStore defines database operations for crawl runs.
+type CrawlRunStore interface {
+	CreateCrawlRun(ctx context.Context, run *CrawlRun) error
+	UpdateCrawlRun(ctx context.Context, run *CrawlRun) error
+	GetCrawlRun(ctx context.Context, id string) (*CrawlRun, error)
+	ListCrawlRuns(ctx context.Context, query CrawlRunQuery) ([]CrawlRun, int64, error)
+}

@@ -11,6 +11,16 @@
 // WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 // See the License for the specific language governing permissions and
 // limitations under the License.
-//
 
 package kdb
+
+import "context"
+
+// URLStore defines database operations for URLs.
+type URLStore interface {
+	CreateURL(ctx context.Context, url *URL) error
+	UpdateURL(ctx context.Context, url *URL) error
+	GetURL(ctx context.Context, id string) (*URL, error)
+	ListURLs(ctx context.Context, query URLQuery) ([]URL, int64, error)
+	DeleteURL(ctx context.Context, id string) error
+}

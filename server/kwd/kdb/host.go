@@ -11,6 +11,16 @@
 // WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 // See the License for the specific language governing permissions and
 // limitations under the License.
-//
 
 package kdb
+
+import "context"
+
+// HostStore defines database operations for hosts.
+type HostStore interface {
+	CreateHost(ctx context.Context, host *Host) error
+	UpdateHost(ctx context.Context, host *Host) error
+	GetHost(ctx context.Context, id int64) (*Host, error)
+	ListHosts(ctx context.Context, query HostQuery) ([]Host, int64, error)
+	DeleteHost(ctx context.Context, id int64) error
+}
