@@ -14,3 +14,20 @@
 //
 
 package schema
+
+const TableSeedSource = "seed_source"
+
+// seedSourceTable returns the logical definition of the seed_source table.
+func seedSourceTable() Table {
+	return Table{
+		Name: TableSeedSource,
+		Columns: []Column{
+			{Name: "id", Type: TypeString},
+			{Name: "seed_id", Type: TypeString},
+			{Name: "seed_name", Type: TypeString},
+			{Name: "seed_url", Type: TypeString},
+			{Name: "category", Type: TypeString},
+			{Name: "source_file", Type: TypeString},
+		},
+	}
+}

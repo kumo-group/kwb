@@ -14,3 +14,24 @@
 //
 
 package schema
+
+const TableCrawlRun = "crawl_run"
+
+// crawlRunTable returns the logical definition of the crawl_run table.
+func crawlRunTable() Table {
+	return Table{
+		Name: TableCrawlRun,
+		Columns: []Column{
+			{Name: "id", Type: TypeString},
+			{Name: "status", Type: TypeString},
+			{Name: "started_at", Type: TypeTimestamp},
+			{Name: "completed_at", Type: TypeTimestamp, Nullable: true},
+			{Name: "total", Type: TypeInt64},
+			{Name: "processed", Type: TypeInt64},
+			{Name: "success", Type: TypeInt64},
+			{Name: "failed", Type: TypeInt64},
+			{Name: "metadata", Type: TypeJSON, Nullable: true},
+			{Name: "created_at", Type: TypeTimestamp},
+		},
+	}
+}

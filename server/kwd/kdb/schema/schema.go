@@ -13,4 +13,5 @@
 // limitations under the License.
 //
 
+// Package schema defines the logical schema of the KWD database.
 package schema

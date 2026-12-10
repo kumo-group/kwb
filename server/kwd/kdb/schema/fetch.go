@@ -14,3 +14,27 @@
 //
 
 package schema
+
+const TableFetch = "fetch"
+
+// fetchTable returns the logical definition of the fetch table.
+func fetchTable() Table {
+	return Table{
+		Name: TableFetch,
+		Columns: []Column{
+			{Name: "id", Type: TypeString},
+			{Name: "run_id", Type: TypeString},
+			{Name: "url_id", Type: TypeString},
+			{Name: "status", Type: TypeString},
+			{Name: "http_status", Type: TypeInt},
+			{Name: "fetch_time", Type: TypeTimestamp},
+			{Name: "duration", Type: TypeInt64},
+			{Name: "content_type", Type: TypeString, Nullable: true},
+			{Name: "content_length", Type: TypeInt64},
+			{Name: "content_hash", Type: TypeString, Nullable: true},
+			{Name: "error", Type: TypeString, Nullable: true},
+			{Name: "metadata", Type: TypeJSON, Nullable: true},
+			{Name: "created_at", Type: TypeTimestamp},
+		},
+	}
+}

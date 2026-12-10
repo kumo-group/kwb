@@ -14,3 +14,29 @@
 //
 
 package schema
+
+const TableURL = "url"
+
+// urlTable returns the logical definition of the URL table.
+func urlTable() Table {
+	return Table{
+		Name: TableURL,
+		Columns: []Column{
+			{Name: "id", Type: TypeString},
+			{Name: "host_id", Type: TypeInt64},
+			{Name: "url", Type: TypeString},
+			{Name: "status", Type: TypeString},
+			{Name: "depth", Type: TypeInt},
+			{Name: "score", Type: TypeFloat},
+			{Name: "fetch_time", Type: TypeTimestamp, Nullable: true},
+			{Name: "next_fetch_time", Type: TypeTimestamp, Nullable: true},
+			{Name: "fetch_interval", Type: TypeInt},
+			{Name: "retries", Type: TypeInt},
+			{Name: "signature", Type: TypeString, Nullable: true},
+			{Name: "modified_time", Type: TypeTimestamp, Nullable: true},
+			{Name: "metadata", Type: TypeJSON, Nullable: true},
+			{Name: "created_at", Type: TypeTimestamp},
+			{Name: "updated_at", Type: TypeTimestamp},
+		},
+	}
+}

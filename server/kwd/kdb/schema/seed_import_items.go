@@ -14,3 +14,27 @@
 //
 
 package schema
+
+const TableSeedImportItem = "seed_import_item"
+
+// seedImportItemTable returns the logical definition of the seed_import_item table.
+func seedImportItemTable() Table {
+	return Table{
+		Name: TableSeedImportItem,
+		Columns: []Column{
+			{Name: "id", Type: TypeString},
+			{Name: "import_id", Type: TypeString},
+			{Name: "row_no", Type: TypeInt64},
+			{Name: "url", Type: TypeString},
+			{Name: "host", Type: TypeString},
+			{Name: "source_type", Type: TypeString},
+			{Name: "source_key", Type: TypeString},
+			{Name: "seed_id", Type: TypeString, Nullable: true},
+			{Name: "status", Type: TypeString},
+			{Name: "error", Type: TypeString, Nullable: true},
+			{Name: "raw_data", Type: TypeJSON},
+			{Name: "created_at", Type: TypeTimestamp},
+			{Name: "processed_at", Type: TypeTimestamp, Nullable: true},
+		},
+	}
+}

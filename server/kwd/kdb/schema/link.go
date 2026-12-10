@@ -14,3 +14,21 @@
 //
 
 package schema
+
+const TableLink = "link"
+
+// linkTable returns the logical definition of the link table.
+func linkTable() Table {
+	return Table{
+		Name: TableLink,
+		Columns: []Column{
+			{Name: "id", Type: TypeString},
+			{Name: "source_url_id", Type: TypeString},
+			{Name: "target_url_id", Type: TypeString},
+			{Name: "anchor", Type: TypeString, Nullable: true},
+			{Name: "link_type", Type: TypeString},
+			{Name: "discovered_at", Type: TypeTimestamp},
+			{Name: "metadata", Type: TypeJSON, Nullable: true},
+		},
+	}
+}

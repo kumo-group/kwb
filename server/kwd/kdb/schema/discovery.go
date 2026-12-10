@@ -14,3 +14,23 @@
 //
 
 package schema
+
+const TableDiscovery = "discovery"
+
+// discoveryTable returns the logical definition of the discovery table.
+func discoveryTable() Table {
+	return Table{
+		Name: TableDiscovery,
+		Columns: []Column{
+			{Name: "id", Type: TypeString},
+			{Name: "target_url_id", Type: TypeString},
+			{Name: "source_url_id", Type: TypeString, Nullable: true},
+			{Name: "seed_id", Type: TypeString, Nullable: true},
+			{Name: "source_type", Type: TypeString},
+			{Name: "source_key", Type: TypeString},
+			{Name: "depth", Type: TypeInt},
+			{Name: "discovered_at", Type: TypeTimestamp},
+			{Name: "metadata", Type: TypeJSON, Nullable: true},
+		},
+	}
+}
