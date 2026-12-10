@@ -17,6 +17,7 @@ package database
 
 import (
 	"database/sql"
+	"errors"
 	"fmt"
 	"net/url"
 	"strings"
@@ -42,6 +43,14 @@ func (p *postgres) Open(conf *config.DatabaseConfig) status.Status {
 		return status.InvalidArgumentErrorf("database config is nil")
 	}
 
+	p.mu.Lock()
+	defer p.mu.Unlock()
+
+	if p.db != nil {
+		return status.FailedPreconditionErrorf("database is already open")
+	}
+
+	// 1. Parse the PostgreSQL connection URL.
 	u, err := parsePostgresURL(conf.Link)
 	if err != nil {
 		return status.InvalidArgumentErrorf("invalid PostgreSQL link: %v", err)
@@ -52,7 +61,7 @@ func (p *postgres) Open(conf *config.DatabaseConfig) status.Status {
 		return status.InvalidArgumentErrorf("invalid PostgreSQL database name")
 	}
 
-	// Connect to the PostgreSQL server through the default database.
+	// 2. Connect to the PostgreSQL server through the default database.
 	adminURL := *u
 	adminURL.Path = "/postgres"
 	adminURL.RawPath = ""
@@ -67,7 +76,7 @@ func (p *postgres) Open(conf *config.DatabaseConfig) status.Status {
 		return status.UnavailableErrorf("connect to PostgreSQL server: %v", err)
 	}
 
-	// Check whether the target database exists.
+	// 3. Check whether the target database exists.
 	var exists bool
 	err = adminDB.QueryRow(
 		"SELECT EXISTS (SELECT 1 FROM pg_database WHERE datname = $1)",
@@ -77,26 +86,50 @@ func (p *postgres) Open(conf *config.DatabaseConfig) status.Status {
 		return status.InternalErrorf("check PostgreSQL database: %v", err)
 	}
 
-	// Create the target database if it does not exist.
+	// 4. Create the target database if it does not exist.
 	if !exists {
 		query := "CREATE DATABASE " + pq.QuoteIdentifier(name)
 		if _, err := adminDB.Exec(query); err != nil {
-			return status.InternalErrorf("create PostgreSQL database %q: %v", name, err)
+			// Another process may have created the database after our check.
+			var pqErr *pq.Error
+			if !errors.As(err, &pqErr) || pqErr.Code != "42P04" {
+				return status.InternalErrorf(
+					"create PostgreSQL database %q: %v", name, err,
+				)
+			}
 		}
 	}
 
-	// Connect to the target database.
+	// 5. Connect to the target database.
 	db, err := sql.Open("postgres", u.String())
 	if err != nil {
 		return status.InternalErrorf("open PostgreSQL database: %v", err)
 	}
 
 	if err := db.Ping(); err != nil {
-		db.Close()
-		return status.UnavailableErrorf("connect to PostgreSQL database %q: %v", name, err)
+		_ = db.Close()
+		return status.UnavailableErrorf(
+			"connect to PostgreSQL database %q: %v", name, err,
+		)
 	}
 
-	// Load existing tables in the public schema.
+	// 6. Load existing tables in the public schema.
+	tables, err := listPostgresTables(db)
+	if err != nil {
+		_ = db.Close()
+		return status.InternalErrorf("initialize PostgreSQL tables: %v", err)
+	}
+
+	// 7. Store database state.
+	p.db = db
+	p.name = name
+	p.tables = tables
+
+	return status.OkStatus()
+}
+
+// listPostgresTables returns the existing table names in the public schema.
+func listPostgresTables(db *sql.DB) ([]string, error) {
 	rows, err := db.Query(`
 		SELECT table_name
 		FROM information_schema.tables
@@ -105,40 +138,24 @@ func (p *postgres) Open(conf *config.DatabaseConfig) status.Status {
 		ORDER BY table_name
 	`)
 	if err != nil {
-		db.Close()
-		return status.InternalErrorf("query PostgreSQL tables: %v", err)
+		return nil, err
 	}
+	defer rows.Close()
 
 	var tables []string
 	for rows.Next() {
-		var table string
-		if err := rows.Scan(&table); err != nil {
-			rows.Close()
-			db.Close()
-			return status.InternalErrorf("read PostgreSQL table: %v", err)
+		var name string
+		if err := rows.Scan(&name); err != nil {
+			return nil, err
 		}
-		tables = append(tables, table)
+		tables = append(tables, name)
 	}
 
 	if err := rows.Err(); err != nil {
-		rows.Close()
-		db.Close()
-		return status.InternalErrorf("iterate PostgreSQL tables: %v", err)
-	}
-	rows.Close()
-
-	p.mu.Lock()
-	defer p.mu.Unlock()
-
-	if p.db != nil {
-		_ = p.db.Close()
+		return nil, err
 	}
 
-	p.db = db
-	p.name = name
-	p.tables = tables
-
-	return status.OkStatus()
+	return tables, nil
 }
 
 // Close closes the PostgreSQL database.
@@ -146,15 +163,19 @@ func (p *postgres) Close() status.Status {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 
-	if p.db != nil {
-		if err := p.db.Close(); err != nil {
-			return status.InternalErrorf("close PostgreSQL database: %v", err)
-		}
+	if p.db == nil {
+		return status.OkStatus()
 	}
+
+	err := p.db.Close()
 
 	p.db = nil
 	p.name = ""
 	p.tables = nil
+
+	if err != nil {
+		return status.InternalErrorf("close PostgreSQL database: %v", err)
+	}
 
 	return status.OkStatus()
 }
@@ -179,10 +200,7 @@ func (p *postgres) Tables() []string {
 func parsePostgresURL(link string) (*url.URL, error) {
 	link = strings.TrimSpace(link)
 
-	// Support both:
-	// postgres://user:password@host:port/database
-	// postgres: //user:password@host:port/database
-	// The second form is normalized to a standard PostgreSQL URL.
+	// Normalize the postgres: prefix to a standard PostgreSQL URL.
 	if strings.HasPrefix(link, "postgres:") {
 		link = strings.TrimPrefix(link, "postgres:")
 		if strings.HasPrefix(link, "//") {

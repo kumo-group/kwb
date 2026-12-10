@@ -40,8 +40,10 @@ type KWDConfig struct {
 
 // DatabaseConfig
 // link: "postgres://postgres:123456@127.0.0.1:5432/kwd?sslmode=disable"
+// link: "postgresql://user:password@localhost:5432/kwd"
 // link: "mysql:root:123456@tcp(127.0.0.1:3306)/kwd?loc=Local&parseTime=true" describes the database connection used by KWD modules.
 // link: "sqlite:/var/lib/kwd/kwd.db"
+// link: "sqlite::memory:"
 type DatabaseConfig struct {
 	Link string `yaml:"link"`
 }

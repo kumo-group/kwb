@@ -52,7 +52,9 @@ func IsMySQLConfig(conf *config.DatabaseConfig) bool {
 
 // IsPostgreSQLConfig reports whether the database configuration uses PostgreSQL.
 func IsPostgreSQLConfig(conf *config.DatabaseConfig) bool {
-	return conf != nil && strings.HasPrefix(conf.Link, "postgres:")
+	return conf != nil &&
+		(strings.HasPrefix(conf.Link, "postgres:") ||
+			strings.HasPrefix(conf.Link, "postgresql:"))
 }
 
 // IsSQLiteConfig reports whether the database configuration uses SQLite.

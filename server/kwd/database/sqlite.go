@@ -16,24 +16,105 @@
 package database
 
 import (
+	"database/sql"
+	"strings"
 	"sync"
 
 	"xygo/kwd/config"
 
 	"github.com/kumo-go/kutils/status"
+	_ "modernc.org/sqlite"
 )
 
 // sqlite implements the DataBase interface.
 type sqlite struct {
 	mu     sync.RWMutex
+	db     *sql.DB
 	name   string
 	tables []string
-	// db *sql.DB
 }
 
 // Open initializes the SQLite database.
 func (s *sqlite) Open(conf *config.DatabaseConfig) status.Status {
+	if conf == nil {
+		return status.InvalidArgumentErrorf("database config is nil")
+	}
+
+	link := strings.TrimSpace(conf.Link)
+	if !strings.HasPrefix(link, "sqlite:") {
+		return status.InvalidArgumentErrorf("invalid SQLite link")
+	}
+
+	dsn := strings.TrimPrefix(link, "sqlite:")
+	if dsn == "" {
+		return status.InvalidArgumentErrorf("SQLite database path is empty")
+	}
+
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	if s.db != nil {
+		return status.FailedPreconditionErrorf("database is already open")
+	}
+
+	db, err := sql.Open("sqlite", dsn)
+	if err != nil {
+		return status.InternalErrorf("open SQLite database: %v", err)
+	}
+
+	// An in-memory database belongs to a physical connection.
+	// Keep a single connection so the database remains consistent.
+	if dsn == ":memory:" {
+		db.SetMaxOpenConns(1)
+		db.SetMaxIdleConns(1)
+	}
+
+	if err := db.Ping(); err != nil {
+		_ = db.Close()
+		return status.UnavailableErrorf("connect to SQLite database: %v", err)
+	}
+
+	tables, err := listSQLiteTables(db)
+	if err != nil {
+		_ = db.Close()
+		return status.InternalErrorf("initialize SQLite tables: %v", err)
+	}
+
+	s.db = db
+	s.name = dsn
+	s.tables = tables
+
 	return status.OkStatus()
+}
+
+// listSQLiteTables returns the existing user table names.
+func listSQLiteTables(db *sql.DB) ([]string, error) {
+	rows, err := db.Query(`
+		SELECT name
+		FROM sqlite_schema
+		WHERE type = 'table'
+		  AND name NOT LIKE 'sqlite_%'
+		ORDER BY name
+	`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var tables []string
+	for rows.Next() {
+		var name string
+		if err := rows.Scan(&name); err != nil {
+			return nil, err
+		}
+		tables = append(tables, name)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	return tables, nil
 }
 
 // Close closes the SQLite database.
@@ -41,8 +122,19 @@ func (s *sqlite) Close() status.Status {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
+	if s.db == nil {
+		return status.OkStatus()
+	}
+
+	err := s.db.Close()
+
+	s.db = nil
 	s.name = ""
 	s.tables = nil
+
+	if err != nil {
+		return status.InternalErrorf("close SQLite database: %v", err)
+	}
 
 	return status.OkStatus()
 }
